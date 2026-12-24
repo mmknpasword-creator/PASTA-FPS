@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">PASTA FPS</string>
+    <string name="home_title">PASTA FPS</string>
+    <string name="home_subtitle">Performance platform for Android gaming</string>
+    <string name="home_phase_label">Current phase: Phase 1 — project architecture</string>
+    <string name="module_gaming_space">Gaming Space</string>
+    <string name="module_game_turbo">Game Turbo</string>
+    <string name="module_translator">Screen Translator</string>
+    <string name="module_shizuku">Shizuku Control</string>
+    <string name="module_permissions">Permission Center</string>
+    <string name="status_planned">Planned</string>
+    <string name="status_in_progress">In progress</string>
+    <string name="status_done">Done</string>
+</resources>
