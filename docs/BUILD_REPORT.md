@@ -12,7 +12,7 @@
 |---|---|
 | Gradle wrapper (`gradlew`, `gradlew.bat`, `gradle-wrapper.jar`) | **Not generated.** Only `gradle-wrapper.properties` (Gradle 8.9) exists. The CI workflow generates the wrapper. |
 | `./gradlew assembleDebug` | **Not run.** |
-| `./gradlew test` | **Not run.** 0 passed, 0 failed, 0 executed. Written unit tests: 80+ across all phases, every one NOT RUN. |
+| `./gradlew test` | **Not run.** 0 passed, 0 failed, 0 executed. Written unit tests: 119 `@Test` methods across all phases (counted from source), every one NOT RUN. |
 | `./gradlew lint` | **Not run.** |
 | Dependency resolution | **Not run.** See `DEPENDENCY_REVIEW.md`. |
 | Debug APK | **Does not exist.** |
