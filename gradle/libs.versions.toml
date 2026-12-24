@@ -12,6 +12,9 @@ appcompat = "1.7.0"           # UNVERIFIED
 lifecycle = "2.8.6"           # UNVERIFIED
 coroutines = "1.8.1"          # UNVERIFIED
 room = "2.6.1"                # UNVERIFIED
+mlkitTextRecognition = "16.0.1"   # UNVERIFIED (OCR, bundled per script)
+mlkitLanguageId = "17.0.5"        # UNVERIFIED
+mlkitTranslate = "17.0.3"         # UNVERIFIED (downloads models at runtime)
 
 [libraries]
 androidx-appcompat = { group = "androidx.appcompat", name = "appcompat", version.ref = "appcompat" }
@@ -31,6 +34,13 @@ androidx-room-compiler = { group = "androidx.room", name = "room-compiler", vers
 kotlinx-coroutines-android = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-android", version.ref = "coroutines" }
 kotlinx-coroutines-test = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-test", version.ref = "coroutines" }
 junit = { group = "junit", name = "junit", version = "4.13.2" }
+
+androidx-ml-text-recognition = { group = "com.google.mlkit", name = "text-recognition", version.ref = "mlkitTextRecognition" }
+androidx-ml-text-recognition-chinese = { group = "com.google.mlkit", name = "text-recognition-chinese", version.ref = "mlkitTextRecognition" }
+androidx-ml-text-recognition-japanese = { group = "com.google.mlkit", name = "text-recognition-japanese", version.ref = "mlkitTextRecognition" }
+androidx-ml-text-recognition-korean = { group = "com.google.mlkit", name = "text-recognition-korean", version.ref = "mlkitTextRecognition" }
+androidx-ml-language-id = { group = "com.google.mlkit", name = "language-id", version.ref = "mlkitLanguageId" }
+androidx-ml-translate = { group = "com.google.mlkit", name = "translate", version.ref = "mlkitTranslate" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }

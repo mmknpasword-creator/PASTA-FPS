@@ -81,4 +81,5 @@
     <string name="gf_edit_profile">تعديل الإعدادات</string>
     <string name="gf_msg_launched">طُلب تشغيل اللعبة وسُجّل في السجل.</string>
     <string name="gf_msg_history_not_saved">طُلب التشغيل، لكن تعذّر حفظ السجل.</string>
+    <string name="gf_open_turbo">فتح Game Turbo</string>
 </resources>

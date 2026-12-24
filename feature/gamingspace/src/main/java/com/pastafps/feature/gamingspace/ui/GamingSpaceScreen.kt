@@ -34,6 +34,7 @@ fun GamingSpaceScreen(
     viewModel: GamingSpaceViewModel,
     iconProvider: AppIconProvider,
     focusDependencies: GameFocusDependencies,
+    onOpenTurbo: (String) -> Unit,
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
 
@@ -47,6 +48,7 @@ fun GamingSpaceScreen(
             dependencies = focusDependencies,
             iconProvider = iconProvider,
             onBack = viewModel::closeFocus,
+            onOpenTurbo = onOpenTurbo,
         )
         return
     }

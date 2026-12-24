@@ -26,12 +26,27 @@ import com.pastafps.app.ui.home.PastaHomeScreen
 import com.pastafps.core.designsystem.theme.PastaColors
 import com.pastafps.feature.gamingspace.GamingSpaceViewModel
 import com.pastafps.feature.gamingspace.focus.GameFocusDependencies
+import com.pastafps.feature.gameturbo.ui.GameTurboScreen
+import androidx.activity.compose.BackHandler
 import com.pastafps.feature.gamingspace.ui.GamingSpaceScreen
 
 /** Top-level shell. Two tabs for now; more modules are added as their phases complete. */
 @Composable
 fun PastaRoot(container: AppContainer) {
     var tab by rememberSaveable { mutableStateOf(TAB_GAMING_SPACE) }
+    // Game Turbo is a full-screen route that sits above the tabs. Back returns to Game Focus.
+    var turboPackage by rememberSaveable { mutableStateOf<String?>(null) }
+    BackHandler(enabled = turboPackage != null) { turboPackage = null }
+    val openTurbo = turboPackage
+    if (openTurbo != null) {
+        GameTurboScreen(
+            packageName = openTurbo,
+            dependencies = container.gameTurbo,
+            iconProvider = container.appIcons,
+            onBack = { turboPackage = null },
+        )
+        return
+    }
 
     val gamingViewModel = viewModel<GamingSpaceViewModel>(
         factory = remember(container) {
@@ -79,6 +94,7 @@ fun PastaRoot(container: AppContainer) {
                     viewModel = gamingViewModel,
                     iconProvider = container.appIcons,
                     focusDependencies = focusDependencies,
+                    onOpenTurbo = { packageName -> turboPackage = packageName },
                 )
                 else -> PastaHomeScreen()
             }

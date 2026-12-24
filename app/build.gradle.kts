@@ -42,6 +42,7 @@ dependencies {
     implementation(project(":core:data"))
     implementation(project(":core:designsystem"))
     implementation(project(":feature:gamingspace"))
+    implementation(project(":feature:gameturbo"))
 
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.appcompat)

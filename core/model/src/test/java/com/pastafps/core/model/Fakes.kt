@@ -59,3 +59,12 @@ fun sampleGame(
     lastLaunchedAt = null,
     launchCount = 0,
 )
+
+/** Test double for a captured frame. Tracks release so resource cleanup can be asserted. */
+class FakeImage(override val width: Int = 1080, override val height: Int = 2400) : com.pastafps.core.model.translator.CapturedImage {
+    var released = false
+        private set
+    override fun release() {
+        released = true
+    }
+}

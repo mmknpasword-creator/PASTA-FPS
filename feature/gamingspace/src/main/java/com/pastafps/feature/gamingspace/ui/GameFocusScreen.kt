@@ -40,6 +40,7 @@ fun GameFocusScreen(
     dependencies: GameFocusDependencies,
     iconProvider: AppIconProvider,
     onBack: () -> Unit,
+    onOpenTurbo: (String) -> Unit,
 ) {
     val viewModel: GameFocusViewModel = viewModel(
         key = "game-focus-$packageName",
@@ -152,6 +153,14 @@ fun GameFocusScreen(
 
                     OutlinedButton(onClick = { editing = true }, modifier = Modifier.fillMaxWidth()) {
                         Text(stringResource(R.string.gf_edit_profile))
+                    }
+                    Spacer(Modifier.height(8.dp))
+                    Button(
+                        onClick = { onOpenTurbo(game.packageName) },
+                        modifier = Modifier.fillMaxWidth(),
+                        colors = ButtonDefaults.buttonColors(containerColor = PastaColors.Orange),
+                    ) {
+                        Text(stringResource(R.string.gf_open_turbo))
                     }
                 }
             }

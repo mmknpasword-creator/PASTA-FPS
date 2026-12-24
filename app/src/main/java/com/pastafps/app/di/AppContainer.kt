@@ -19,6 +19,14 @@ import com.pastafps.core.model.InstalledAppsRepository
 import com.pastafps.core.model.launch.GameSessionTracker
 import com.pastafps.core.model.launch.InMemoryGameSessionTracker
 import com.pastafps.core.model.launch.LaunchGameUseCase
+import com.pastafps.core.data.capture.MediaProjectionCaptureGateway
+import com.pastafps.core.data.image.BitmapCropper
+import com.pastafps.core.data.ml.MlKitLanguageDetector
+import com.pastafps.core.data.ml.MlKitTextRecognizer
+import com.pastafps.core.data.ml.MlKitTranslator
+import com.pastafps.core.data.system.AndroidDeviceMetricsSource
+import com.pastafps.core.model.translator.TranslationPipeline
+import com.pastafps.feature.gameturbo.turbo.GameTurboDependencies
 
 /**
  * Manual dependency container. Created once by the Application class.
@@ -49,5 +57,27 @@ class AppContainer(appContext: Context) {
     val gameSessions: GameSessionTracker by lazy { InMemoryGameSessionTracker() }
     val launchUseCase: LaunchGameUseCase by lazy {
         LaunchGameUseCase(availabilityChecker, gameLauncher, gameLibrary, gameSessions)
+    }
+
+    // Game Turbo and its screen translator. ML Kit clients are created on first use and released per session.
+    val deviceMetrics: AndroidDeviceMetricsSource by lazy {
+        AndroidDeviceMetricsSource(appContext, dispatchers.io)
+    }
+    val screenCapture: MediaProjectionCaptureGateway by lazy { MediaProjectionCaptureGateway(appContext) }
+    val imageCropper: BitmapCropper by lazy { BitmapCropper() }
+    val translationPipeline: TranslationPipeline by lazy {
+        TranslationPipeline(MlKitTextRecognizer(), MlKitLanguageDetector(), MlKitTranslator())
+    }
+    val gameTurbo: GameTurboDependencies by lazy {
+        GameTurboDependencies(
+            library = gameLibrary,
+            metrics = deviceMetrics,
+            availability = availabilityChecker,
+            launchUseCase = launchUseCase,
+            tracker = gameSessions,
+            capture = screenCapture,
+            cropper = imageCropper,
+            pipeline = translationPipeline,
+        )
     }
 }

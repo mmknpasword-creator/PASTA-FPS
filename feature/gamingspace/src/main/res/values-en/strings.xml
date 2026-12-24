@@ -80,4 +80,5 @@
     <string name="gf_edit_profile">Edit settings</string>
     <string name="gf_msg_launched">Launch requested and recorded in history.</string>
     <string name="gf_msg_history_not_saved">Launch requested, but history could not be saved.</string>
+    <string name="gf_open_turbo">Open Game Turbo</string>
 </resources>

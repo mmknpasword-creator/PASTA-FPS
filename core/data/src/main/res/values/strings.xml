@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="capture_channel_name">التقاط الشاشة للترجمة</string>
+    <string name="capture_notification_title">PASTA FPS: التقاط لقطة واحدة</string>
+    <string name="capture_notification_text">تُلتقط لقطة واحدة فقط ثم تتوقف هذه الخدمة.</string>
+</resources>

@@ -28,5 +28,12 @@ dependencies {
     implementation(libs.androidx.room.ktx)
     ksp(libs.androidx.room.compiler)
     implementation(libs.kotlinx.coroutines.android)
+    // ML Kit (UNVERIFIED versions). OCR for Latin, Chinese, Japanese, Korean. Arabic OCR is not included.
+    implementation(libs.androidx.ml.text.recognition)
+    implementation(libs.androidx.ml.text.recognition.chinese)
+    implementation(libs.androidx.ml.text.recognition.japanese)
+    implementation(libs.androidx.ml.text.recognition.korean)
+    implementation(libs.androidx.ml.language.id)
+    implementation(libs.androidx.ml.translate)
     testImplementation(libs.junit)
 }
