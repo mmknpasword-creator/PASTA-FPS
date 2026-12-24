@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.5.0-phase5 (unverified: not compiled)
+- Optional `:feature:shizuku` module using the official Shizuku API (UNVERIFIED version 13.1.5).
+- Connection states (not installed, not running, disconnected, unsupported version, no permission, authorized), binder-death and reconnection handling.
+- ADB shell (UID 2000) and root (UID 0) are distinguished; ADB is never labeled root.
+- Explicit authorization request only; nothing requested on launch.
+- Allowlist of three read-only operations, a guard, bounded output, timeouts, and an in-memory audit log without output content.
+- Setup guide for Wireless Debugging; reboot and revoke notes.
+- Tests written, all NOT RUN.
+
 ## 0.4.0-phase4 (unverified: not compiled)
 - Game Turbo in-app dashboard connected to the selected game and its Room profile.
 - Measured metrics (RAM, battery, battery temperature, thermal status, refresh rate) through public APIs. CPU, GPU, and FPS are always Unavailable.

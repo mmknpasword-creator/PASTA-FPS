@@ -31,6 +31,15 @@
 ## Not tested on hardware
 - OPPO A6x behavior, package visibility on its ROM, icon rendering, and Arabic font rendering have not been tested. All require the physical device.
 
+## Phase 5 limitations
+- Every Shizuku API call is UNVERIFIED against the pinned version. Compile errors are likely on first build.
+- Only three read-only operations exist. No write operation is implemented.
+- Revoking authorization must be done in the Shizuku app; PASTA FPS has no revoke control.
+- After a reboot Shizuku may need restarting; this depends on setup and root.
+- The Shizuku provider is merged into the app manifest, so Shizuku's component runs in the app process. It asks for no user permission.
+- Dump output on the OPPO A6x (ColorOS) is unverified; the operations may fail on this ROM.
+- The audit log is in memory only.
+
 ## Phase 4 limitations
 - **Arabic OCR is not supported.** Arabic cannot be a source language. This is not claimed.
 - **Protected content is blank.** Apps that block capture (FLAG_SECURE, DRM) produce black frames. Reported as BLANK_FRAME.

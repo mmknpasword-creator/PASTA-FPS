@@ -35,6 +35,9 @@ Status legend:
 | Language detection and translation to Arabic and English | WRITTEN | ML Kit; model download needs network; UNVERIFIED. |
 | Copy, retry, close, language selection | WRITTEN | |
 | Game Turbo floating overlay | PLANNED | Needs SYSTEM_ALERT_WINDOW; deferred by decision. |
+| Shizuku Control (optional module): status, explicit authorization, setup guide | WRITTEN | Requires Shizuku on the device; UNVERIFIED. |
+| Shizuku read-only operations (identity, thermal dump, battery dump) | WRITTEN | Allowlisted; UNVERIFIED on device. |
+| Shizuku write operations, root operations | NOT IMPLEMENTED | Deliberately excluded. |
 | AI Screen Translator | PLANNED | Inside Game Turbo. |
 | Shizuku integration | PLANNED | After Game Turbo is stable. |
 | Permission Center, Advanced Control | PLANNED | |

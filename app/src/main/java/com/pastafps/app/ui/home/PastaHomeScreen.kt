@@ -11,6 +11,8 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -22,12 +24,12 @@ import com.pastafps.core.designsystem.theme.PastaColors
 
 /** Phase 1 placeholder home. Shows the module map so progress is visible on the device. */
 @Composable
-fun PastaHomeScreen() {
+fun PastaHomeScreen(onOpenShizuku: () -> Unit = {}) {
     val modules = listOf(
         R.string.module_gaming_space to R.string.status_written,
         R.string.module_game_turbo to R.string.status_planned,
         R.string.module_translator to R.string.status_planned,
-        R.string.module_shizuku to R.string.status_planned,
+        R.string.module_shizuku to R.string.status_written,
         R.string.module_permissions to R.string.status_planned,
     )
 
@@ -77,6 +79,19 @@ fun PastaHomeScreen() {
                     color = PastaColors.TextSecondary,
                 )
             }
+        }
+        Spacer(Modifier.height(12.dp))
+        Text(
+            text = stringResource(R.string.home_shizuku_optional),
+            style = MaterialTheme.typography.bodySmall,
+            color = PastaColors.TextSecondary,
+        )
+        Button(
+            onClick = onOpenShizuku,
+            modifier = Modifier.fillMaxWidth(),
+            colors = ButtonDefaults.buttonColors(containerColor = PastaColors.Red),
+        ) {
+            Text(stringResource(R.string.module_shizuku))
         }
     }
 }

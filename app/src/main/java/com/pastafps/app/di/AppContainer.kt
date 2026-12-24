@@ -27,6 +27,10 @@ import com.pastafps.core.data.ml.MlKitTranslator
 import com.pastafps.core.data.system.AndroidDeviceMetricsSource
 import com.pastafps.core.model.translator.TranslationPipeline
 import com.pastafps.feature.gameturbo.turbo.GameTurboDependencies
+import com.pastafps.feature.shizuku.domain.BoundedAuditLog
+import com.pastafps.feature.shizuku.domain.ShizukuOperationRunner
+import com.pastafps.feature.shizuku.platform.ShizukuMonitor
+import com.pastafps.feature.shizuku.platform.ShizukuProcessRunner
 
 /**
  * Manual dependency container. Created once by the Application class.
@@ -68,6 +72,13 @@ class AppContainer(appContext: Context) {
     val translationPipeline: TranslationPipeline by lazy {
         TranslationPipeline(MlKitTextRecognizer(), MlKitLanguageDetector(), MlKitTranslator())
     }
+    // Optional Shizuku integration. Nothing here runs until the Shizuku screen is opened.
+    val shizukuMonitor: ShizukuMonitor by lazy { ShizukuMonitor(appContext) }
+    val shizukuAudit: BoundedAuditLog by lazy { BoundedAuditLog() }
+    val shizukuRunner: ShizukuOperationRunner by lazy {
+        ShizukuOperationRunner(ShizukuProcessRunner(dispatchers.io), shizukuAudit)
+    }
+
     val gameTurbo: GameTurboDependencies by lazy {
         GameTurboDependencies(
             library = gameLibrary,

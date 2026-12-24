@@ -16,4 +16,5 @@
     <string name="status_written">مكتوب — غير مُختبر</string>
     <string name="tab_gaming_space">مساحة الألعاب</string>
     <string name="tab_overview">نظرة عامة</string>
+    <string name="home_shizuku_optional">Shizuku اختياري. يعمل التطبيق دونه، ولا يُطلب تفويضه إلا عند فتح شاشته.</string>
 </resources>

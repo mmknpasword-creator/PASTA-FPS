@@ -12,6 +12,7 @@ import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -27,6 +28,8 @@ import com.pastafps.core.designsystem.theme.PastaColors
 import com.pastafps.feature.gamingspace.GamingSpaceViewModel
 import com.pastafps.feature.gamingspace.focus.GameFocusDependencies
 import com.pastafps.feature.gameturbo.ui.GameTurboScreen
+import com.pastafps.feature.shizuku.ui.ShizukuControlScreen
+import com.pastafps.feature.shizuku.ui.ShizukuControlViewModel
 import androidx.activity.compose.BackHandler
 import com.pastafps.feature.gamingspace.ui.GamingSpaceScreen
 
@@ -36,7 +39,10 @@ fun PastaRoot(container: AppContainer) {
     var tab by rememberSaveable { mutableStateOf(TAB_GAMING_SPACE) }
     // Game Turbo is a full-screen route that sits above the tabs. Back returns to Game Focus.
     var turboPackage by rememberSaveable { mutableStateOf<String?>(null) }
-    BackHandler(enabled = turboPackage != null) { turboPackage = null }
+    var showShizuku by rememberSaveable { mutableStateOf(false) }
+    BackHandler(enabled = turboPackage != null || showShizuku) {
+        if (turboPackage != null) turboPackage = null else showShizuku = false
+    }
     val openTurbo = turboPackage
     if (openTurbo != null) {
         GameTurboScreen(
@@ -45,6 +51,22 @@ fun PastaRoot(container: AppContainer) {
             iconProvider = container.appIcons,
             onBack = { turboPackage = null },
         )
+        return
+    }
+
+    // Shizuku Control is opened only by the user. Its monitor starts and stops with this screen.
+    if (showShizuku) {
+        val shizukuViewModel: ShizukuControlViewModel = viewModel(
+            key = "shizuku-control",
+            factory = remember(container) {
+                ShizukuControlViewModel.factory(container.shizukuMonitor, container.shizukuRunner, container.shizukuAudit)
+            },
+        )
+        DisposableEffect(shizukuViewModel) {
+            shizukuViewModel.start()
+            onDispose { shizukuViewModel.stop() }
+        }
+        ShizukuControlScreen(viewModel = shizukuViewModel, onBack = { showShizuku = false })
         return
     }
 
@@ -96,7 +118,7 @@ fun PastaRoot(container: AppContainer) {
                     focusDependencies = focusDependencies,
                     onOpenTurbo = { packageName -> turboPackage = packageName },
                 )
-                else -> PastaHomeScreen()
+                else -> PastaHomeScreen(onOpenShizuku = { showShizuku = true })
             }
         }
     }

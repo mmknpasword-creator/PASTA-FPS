@@ -43,6 +43,7 @@ dependencies {
     implementation(project(":core:designsystem"))
     implementation(project(":feature:gamingspace"))
     implementation(project(":feature:gameturbo"))
+    implementation(project(":feature:shizuku"))
 
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.appcompat)

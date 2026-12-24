@@ -15,4 +15,5 @@
     <string name="status_written">Written — not verified</string>
     <string name="tab_gaming_space">Gaming Space</string>
     <string name="tab_overview">Overview</string>
+    <string name="home_shizuku_optional">Shizuku is optional. The app works without it, and authorization is requested only when you open its screen.</string>
 </resources>

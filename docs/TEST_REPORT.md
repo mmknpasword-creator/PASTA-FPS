@@ -1,5 +1,33 @@
 # Test report
 
+## Phase 5 (all NOT RUN: no compiler or test runner available)
+
+### :feature:shizuku (domain, pure Kotlin)
+| Test class | Cases | Covers |
+|---|---|---|
+| `ShizukuIdentityTest` | 5 | UID 2000 is ADB shell and never root; UID 0 is root; other and missing UIDs are not trusted; UID parsing from `id` output. |
+| `ConnectionStatusTest` | 7 | Not installed; never connected; lost binder is DISCONNECTED; version before v11; connected without permission; connected and granted; unknown version. |
+| `OperationAllowlistTest` | 7 | Every operation is read-only with no risk; documentation present; unique ids; no shell interpreters or escalation commands; no kernel, frequency, or setting write paths; exact argument-list matching; unknown ids not found. |
+| `OperationGuardTest` | 6 | Allowed when authorized (ADB or root); denied when not connected, without permission, on an old version, or with an unverified identity; a missing operation is never allowed. |
+| `OperationRunnerTest` | 10 | Denied before any command runs; unknown ids logged as a fixed label; reviewed argument list sent exactly; audit records size but never output text; timeout; start failure; non-zero exit; OTHER_UID denied; audit log bounded. |
+
+The platform layer (`ShizukuMonitor`, `ShizukuProcessRunner`) and the screen have no unit tests. They depend on the Shizuku binder and on Android, so they are covered by the device procedure.
+
+## Static checks run in Phase 5 (these ran)
+- Project-internal imports: 427 checked, 0 unresolved. External `rikka.shizuku` imports are not checked by this script.
+- Shizuku isolation: only `PastaRoot` and `AppContainer` import the module.
+- No `Runtime`/`ProcessBuilder` in app code. No `sh`, `su`, or write commands in any operation. Matches in tests are the guard tests themselves.
+- Root wording appears only in the UID 0 mapping.
+- Permissions: no new Android permission. Only `<queries>` and the Shizuku provider were added.
+- `requestPermission` is called only from the screen's button path.
+- String keys: 85 in Arabic and English, all used, none missing.
+- XML: 23 files, all well-formed.
+
+## Required before trusting any of this
+1. `./gradlew assembleDebug`, `./gradlew test`, `./gradlew lint`. Record counts here.
+2. Verify each `rikka.shizuku` signature against the pinned version (see docs/SHIZUKU.md).
+3. Run the Shizuku device procedure in docs/DEVICE_TEST_PROCEDURE.md on the OPPO A6x.
+
 ## Phase 4 (all NOT RUN: no compiler or test runner available)
 
 ### :core:model

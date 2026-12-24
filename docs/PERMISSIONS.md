@@ -17,6 +17,12 @@ Screen capture consent is **not** a manifest permission. Android shows its own d
 POST_NOTIFICATIONS is **not** requested. On Android 13+ the capture notification may be hidden, but the service still runs.
 No overlay permission, no microphone, no storage permission.
 
+## Phase 5 (Shizuku)
+- No Android runtime permission is added.
+- Shizuku authorization is granted by the Shizuku app, not by Android. It is requested only from the Shizuku Control screen.
+- `<queries>` declares one package (moe.shizuku.privileged.api) so PASTA FPS can check whether Shizuku is installed.
+- The Shizuku provider is declared with Shizuku's required permission INTERACT_ACROSS_USERS_FULL. That is Shizuku's own component, which PASTA FPS does not use directly.
+
 ## Planned permissions (added only with their features)
 
 | Permission / access | Feature | Phase | Status |

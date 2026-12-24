@@ -20,6 +20,8 @@ Source of truth: `gradle/libs.versions.toml`.
 | ML Kit text-recognition-chinese / -japanese / -korean | 16.0.1 | UNVERIFIED | core:data (OCR) |
 | ML Kit language-id | 17.0.5 | UNVERIFIED | core:data (language detection) |
 | ML Kit translate | 17.0.3 | UNVERIFIED (downloads models at runtime; needs network once per pair) | core:data (translation) |
+| Shizuku API (dev.rikka.shizuku:api) | 13.1.5 | UNVERIFIED (optional module) | feature:shizuku |
+| Shizuku provider (dev.rikka.shizuku:provider) | 13.1.5 | UNVERIFIED (optional module) | feature:shizuku |
 | Gradle wrapper | 8.9 | UNVERIFIED (wrapper JAR not generated) | build |
 | compileSdk / targetSdk / minSdk | 35 / 35 / 26 | Set by design, UNVERIFIED | all |
 

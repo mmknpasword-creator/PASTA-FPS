@@ -2,10 +2,14 @@
 
 Native Android gaming performance platform (Kotlin, Jetpack Compose, Material 3).
 
-**Current milestone:** Phase 4 — Game Turbo and AI Screen Translator. **Written, not compiled, not run on a device.**
+**Current milestone:** Phase 5 — Shizuku (optional). **Written, not compiled, not run on a device.**
+
+**Priority now:** a real Gradle build, dependency resolution, tests, and an installable APK. See `DEVICE_TEST_PROCEDURE.md` for the device steps.
 
 ## Documents
 - `ARCHITECTURE.md` — modules, dependency rules, data flow, threading.
+- `SHIZUKU.md` — optional module, identity, states, allowlist, logging.
+- `DEVICE_TEST_PROCEDURE.md` — steps to run on the OPPO A6x.
 - `GAME_TURBO.md` — dashboard, metric sources, what is Unavailable.
 - `TRANSLATOR.md` — capture flow, OCR support status, blocked apps, privacy.
 - `GAME_FOCUS.md` — launch behavior, availability states, what is and is not applied.

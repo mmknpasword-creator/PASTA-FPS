@@ -55,5 +55,11 @@ The ViewModel is created with a manual `ViewModelProvider.Factory`. Hilt/Koin ar
 - Routing: `PastaRoot` holds `turboPackage` and shows Game Turbo full screen above the tabs. Feature modules never depend on each other, so Game Focus reaches Game Turbo through a callback that the app provides.
 - Dependency direction: feature:gameturbo -> core:model, core:designsystem. core:data implements core:model. app wires everything.
 
+## Shizuku (Phase 5, optional module)
+- `:feature:shizuku` is self-contained. Only `:app` depends on it. No other module imports it.
+- `domain/` is pure Kotlin: identity, connection and permission states, the read-only allowlist, the guard, the bounded audit log, and the runner.
+- `platform/` holds the official Shizuku API calls: listeners (started and stopped with the screen), the request, and the bounded process runner.
+- `ui/` holds the ViewModel and screen. The app container and root route connect it, and the Overview tab opens it.
+
 ## Translator and Shizuku (interfaces planned, not implemented)
 Unchanged from Phase 1: translator interfaces (`ScreenRegionCapture`, `TextRecognizer`, `Translator`) and the Shizuku `OperationRegistry` allowlist are designed in the planning notes and will be added in their phases. No code for them exists yet.
