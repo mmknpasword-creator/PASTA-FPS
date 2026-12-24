@@ -50,12 +50,41 @@ jobs:
           ./gradlew --version
 
       - name: Install Android SDK packages
-        env:
-          SDKMANAGER: ${{ env.ANDROID_HOME }}/cmdline-tools/latest/bin/sdkmanager
+        # ${{ env.ANDROID_HOME }} is NOT the runner's ANDROID_HOME: the workflow env context does not
+        # contain it, so it expanded to an empty string. Resolve the path in the shell instead.
         run: |
+          set -euo pipefail
+          if [ -z "${ANDROID_HOME:-}" ] || [ ! -d "$ANDROID_HOME" ]; then
+            echo "::error::ANDROID_HOME is not set to an existing directory (value: '${ANDROID_HOME:-}')"
+            exit 1
+          fi
           echo "ANDROID_HOME=$ANDROID_HOME"
+
+          # Locate sdkmanager: the newest cmdline-tools/<version>/bin, then the legacy tools/bin layout.
+          SDKMANAGER=""
+          for candidate in "$ANDROID_HOME"/cmdline-tools/latest/bin/sdkmanager \
+                           "$ANDROID_HOME"/cmdline-tools/*/bin/sdkmanager \
+                           "$ANDROID_HOME"/tools/bin/sdkmanager; do
+            if [ -x "$candidate" ]; then SDKMANAGER="$candidate"; break; fi
+          done
+          if [ -z "$SDKMANAGER" ]; then
+            echo "::error::sdkmanager not found under $ANDROID_HOME. Contents of cmdline-tools:"
+            ls -la "$ANDROID_HOME/cmdline-tools" 2>&1 || true
+            exit 1
+          fi
+          echo "Using sdkmanager: $SDKMANAGER"
+          "$SDKMANAGER" --version
+
           yes | "$SDKMANAGER" --licenses > /dev/null || true
           "$SDKMANAGER" "platforms;android-35" "build-tools;35.0.0" "platform-tools"
+
+          for tool in "$ANDROID_HOME/platform-tools/adb" "$ANDROID_HOME/build-tools/35.0.0/aapt2" "$ANDROID_HOME/build-tools/35.0.0/apksigner"; do
+            if [ ! -e "$tool" ]; then
+              echo "::error::Expected SDK component missing: $tool"
+              exit 1
+            fi
+          done
+          echo "SDK components verified."
 
       - name: Build debug APK, run unit tests, run lint
         # --continue keeps running later tasks so every report is produced even after a failure.
