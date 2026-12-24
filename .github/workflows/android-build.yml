@@ -50,8 +50,8 @@ jobs:
           ./gradlew --version
 
       - name: Install Android SDK packages
-        # ${{ env.ANDROID_HOME }} is NOT the runner's ANDROID_HOME: the workflow env context does not
-        # contain it, so it expanded to an empty string. Resolve the path in the shell instead.
+        # The workflow env context does not contain the runner's ANDROID_HOME, so a workflow-level
+        # expression for it expands to an empty string. Resolve the path in the shell instead.
         run: |
           set -euo pipefail
           if [ -z "${ANDROID_HOME:-}" ] || [ ! -d "$ANDROID_HOME" ]; then
