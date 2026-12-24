@@ -1,5 +1,10 @@
 # Changelog
 
+## Build fixes after CI run #2 (dd541c8)
+- LaunchGameUseCase.kt: added the missing import for AppAvailabilityChecker (CI error: unresolved reference).
+- Shizuku: removed the private Shizuku.newProcess call. Replaced with a supported UserService (AIDL) that re-checks the allowlist, limits, and timeout. UNVERIFIED against 13.1.5 until the API dump confirms it.
+- CI: added a Shizuku public-API dump step and artifact.
+
 ## 0.5.0-phase5 (unverified: not compiled)
 - Optional `:feature:shizuku` module using the official Shizuku API (UNVERIFIED version 13.1.5).
 - Connection states (not installed, not running, disconnected, unsupported version, no permission, authorized), binder-death and reconnection handling.

@@ -76,7 +76,7 @@ class AppContainer(appContext: Context) {
     val shizukuMonitor: ShizukuMonitor by lazy { ShizukuMonitor(appContext) }
     val shizukuAudit: BoundedAuditLog by lazy { BoundedAuditLog() }
     val shizukuRunner: ShizukuOperationRunner by lazy {
-        ShizukuOperationRunner(ShizukuProcessRunner(dispatchers.io), shizukuAudit)
+        ShizukuOperationRunner(ShizukuProcessRunner(dispatchers.io, appContext.packageName), shizukuAudit)
     }
 
     val gameTurbo: GameTurboDependencies by lazy {

@@ -38,7 +38,8 @@ Every call the code makes, and what I could and could not confirm:
 | `Shizuku.requestPermission(int)` | ShizukuMonitor | No. |
 | `Shizuku.addBinderReceivedListenerSticky`, `addBinderDeadListener`, `addRequestPermissionResultListener` and matching `remove*` | ShizukuMonitor | No. |
 | `Shizuku.OnBinderReceivedListener`, `OnBinderDeadListener`, `OnRequestPermissionResultListener` (SAM-converted) | ShizukuMonitor | No. |
-| **`Shizuku.newProcess(String[], String[], String)`** | ShizukuProcessRunner | **No, and this is the main concern.** Shizuku's documentation favors a `UserService` bound with `Shizuku.bindUserService`. I believe `newProcess` has been restricted or changed in recent API versions. If it is not public in 13.1.5, the command runner must be rewritten around a UserService. That is a significant change and must be reviewed. |
+| `Shizuku.newProcess(String[], String[], String)` | removed | **Confirmed private in 13.1.5** by CI run #2 (`Cannot access Shizuku.newProcess: it is private`). No longer used. |
+| `Shizuku.UserServiceArgs(ComponentName)`, `.processNameSuffix(String)`, `Shizuku.bindUserService(args, ServiceConnection)`, `Shizuku.unbindUserService(args, ServiceConnection, boolean)` | ShizukuProcessRunner | **No.** Replacement route, as documented for the 13.x API. Confirm with the `shizuku-api-dump` artifact from the CI run. |
 
 **Required before a build is trusted:** check each signature against the actual `dev.rikka.shizuku:api:13.1.5` jar (the workflow can print them with `javap`), and confirm `newProcess`. Do not ship Shizuku operations until that is done.
 

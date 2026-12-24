@@ -14,7 +14,11 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
     kotlinOptions { jvmTarget = "17" }
-    buildFeatures { compose = true }
+    buildFeatures {
+        compose = true
+        // AIDL for the Shizuku UserService (the supported replacement for the private Shizuku.newProcess).
+        aidl = true
+    }
 }
 
 dependencies {

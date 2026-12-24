@@ -13,6 +13,9 @@
 
 The platform layer (`ShizukuMonitor`, `ShizukuProcessRunner`) and the screen have no unit tests. They depend on the Shizuku binder and on Android, so they are covered by the device procedure.
 
+### Added in the CI-fix pass (NOT RUN)
+- `ShellProtocolTest`: 9 tests covering limit validation, bounded reading, and reply-to-outcome mapping.
+
 ## Static checks run in Phase 5 (these ran)
 - Project-internal imports: 427 checked, 0 unresolved. External `rikka.shizuku` imports are not checked by this script.
 - Shizuku isolation: only `PastaRoot` and `AppContainer` import the module.

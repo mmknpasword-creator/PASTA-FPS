@@ -1,80 +1,92 @@
 package com.pastafps.feature.shizuku.platform
 
+import android.content.ComponentName
+import android.content.ServiceConnection
+import android.os.IBinder
 import com.pastafps.feature.shizuku.domain.CommandOutcome
 import com.pastafps.feature.shizuku.domain.CommandRunner
 import com.pastafps.feature.shizuku.domain.OperationRegistry
 import com.pastafps.feature.shizuku.domain.RunFailure
+import com.pastafps.feature.shizuku.service.IShellService
+import com.pastafps.feature.shizuku.service.ShellProtocol
+import com.pastafps.feature.shizuku.service.ShizukuShellService
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineDispatcher
-import kotlinx.coroutines.async
-import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 import rikka.shizuku.Shizuku
-import java.io.ByteArrayOutputStream
-import java.io.IOException
-import java.io.InputStream
-import java.util.concurrent.TimeUnit
 
 /**
- * Runs an allowlisted command through the official Shizuku API (Shizuku.newProcess).
+ * Runs an allowlisted command through Shizuku's supported UserService API.
  *
- * Only argument lists that exactly match [OperationRegistry] are started. Output is read through a
- * bounded buffer and the remainder is drained and discarded. A timeout destroys the process.
+ * Shizuku.newProcess is private in 13.1.5 and is not used. Each command binds a
+ * [ShizukuShellService] (which runs in Shizuku's process), calls it once, and unbinds.
+ * The service enforces the allowlist, the output limit, and the timeout again.
  *
- * UNVERIFIED: Shizuku.newProcess is called as documented for API 13.x. Confirm the signature
- * against the pinned version on the device build.
+ * UNVERIFIED: Shizuku.UserServiceArgs, Shizuku.bindUserService and unbindUserService are called
+ * as documented for the 13.x API. Confirm them against the built artifact (see the CI API dump step).
  */
-class ShizukuProcessRunner(private val io: CoroutineDispatcher) : CommandRunner {
+class ShizukuProcessRunner(
+    private val io: CoroutineDispatcher,
+    private val appPackage: String,
+) : CommandRunner {
 
     override suspend fun run(argv: List<String>, maxOutputBytes: Int, timeoutMs: Long): CommandOutcome {
-        if (!OperationRegistry.isAllowedArgv(argv)) {
-            return CommandOutcome.Failed(RunFailure.ERROR)
+        if (!OperationRegistry.isAllowedArgv(argv)) return CommandOutcome.Failed(RunFailure.ERROR)
+        if (!ShellProtocol.limitsAreValid(maxOutputBytes, timeoutMs)) return CommandOutcome.Failed(RunFailure.ERROR)
+
+        val args = Shizuku.UserServiceArgs(
+            ComponentName(appPackage, ShizukuShellService::class.java.name),
+        ).processNameSuffix("shell")
+
+        val connection = ShellConnection()
+        val bound = try {
+            Shizuku.bindUserService(args, connection)
+            true
+        } catch (e: Throwable) {
+            false
         }
-        return coroutineScope {
-            val process = withContext(io) {
+        if (!bound) return CommandOutcome.Failed(RunFailure.NOT_CONNECTED)
+
+        try {
+            val service = withTimeoutOrNull(BIND_TIMEOUT_MS) { connection.service.await() }
+                ?: return CommandOutcome.Failed(RunFailure.START_FAILED)
+
+            // A binder call blocks, so it runs on the IO dispatcher. The service enforces timeoutMs itself.
+            val reply = withContext(io) {
                 try {
-                    Shizuku.newProcess(argv.toTypedArray(), null, null)
+                    service.run(argv.toTypedArray(), maxOutputBytes, timeoutMs)
                 } catch (e: Throwable) {
                     null
                 }
-            } ?: return@coroutineScope CommandOutcome.Failed(RunFailure.START_FAILED)
+            } ?: return CommandOutcome.Failed(RunFailure.ERROR)
 
-            val reader = async(io) { readBounded(process.inputStream, maxOutputBytes) }
-
-            // waitFor with a timeout returns on time; it does not block the coroutine past the deadline.
-            val finished = withContext(io) { process.waitFor(timeoutMs, TimeUnit.MILLISECONDS) }
-            if (!finished) {
-                process.destroy()
-                runCatching { process.inputStream.close() }
-                return@coroutineScope CommandOutcome.Failed(RunFailure.TIMEOUT)
-            }
-
-            val bounded = reader.await()
-            CommandOutcome.Completed(process.exitValue(), bounded.text, bounded.truncated)
+            return ShellProtocol.replyToOutcome(
+                error = reply.getString(ShellProtocol.KEY_ERROR),
+                exitCode = reply.getInt(ShellProtocol.KEY_EXIT_CODE),
+                output = reply.getString(ShellProtocol.KEY_OUTPUT).orEmpty(),
+                truncated = reply.getBoolean(ShellProtocol.KEY_TRUNCATED),
+                timedOut = reply.getBoolean(ShellProtocol.KEY_TIMED_OUT),
+            )
+        } finally {
+            // Release the service process after every command so nothing stays bound.
+            runCatching { Shizuku.unbindUserService(args, connection, true) }
         }
     }
 
-    private data class Bounded(val text: String, val truncated: Boolean)
+    private class ShellConnection : ServiceConnection {
+        val service = CompletableDeferred<IShellService?>()
 
-    private fun readBounded(stream: InputStream, maxBytes: Int): Bounded {
-        val out = ByteArrayOutputStream()
-        val buffer = ByteArray(4096)
-        var truncated = false
-        try {
-            while (true) {
-                val read = stream.read(buffer)
-                if (read < 0) break
-                val room = maxBytes - out.size()
-                if (room > 0) {
-                    val keep = minOf(read, room)
-                    out.write(buffer, 0, keep)
-                    if (read > room) truncated = true
-                } else {
-                    truncated = true
-                }
-            }
-        } catch (e: IOException) {
-            // The stream was closed after a timeout. Keep what was read.
+        override fun onServiceConnected(name: ComponentName?, binder: IBinder?) {
+            service.complete(binder?.let { IShellService.Stub.asInterface(it) })
         }
-        return Bounded(String(out.toByteArray(), Charsets.UTF_8), truncated)
+
+        override fun onServiceDisconnected(name: ComponentName?) {
+            service.complete(null)
+        }
+    }
+
+    private companion object {
+        const val BIND_TIMEOUT_MS = 10_000L
     }
 }

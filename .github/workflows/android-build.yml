@@ -90,6 +90,39 @@ jobs:
         # --continue keeps running later tasks so every report is produced even after a failure.
         run: ./gradlew assembleDebug test lint --continue --stacktrace
 
+      - name: Dump Shizuku 13.1.5 public API from the resolved artifact
+        # Verification only: records the real public signatures so they can be checked against the code.
+        if: always()
+        run: |
+          mkdir -p build-verification
+          artifact=$(find "$HOME/.gradle" -path '*dev.rikka.shizuku*' \( -name 'api-13.1.5.aar' -o -name 'api-13.1.5.jar' \) | head -n 1)
+          if [ -z "$artifact" ]; then
+            echo "Shizuku api-13.1.5 artifact not found in Gradle cache" | tee build-verification/shizuku-public-api.txt
+            exit 0
+          fi
+          echo "Artifact: $artifact" | tee build-verification/shizuku-public-api.txt
+          jar="$artifact"
+          if [[ "$artifact" == *.aar ]]; then
+            tmp=$(mktemp -d)
+            unzip -q -o "$artifact" classes.jar -d "$tmp"
+            jar="$tmp/classes.jar"
+          fi
+          javap -classpath "$jar" -public rikka.shizuku.Shizuku >> build-verification/shizuku-public-api.txt 2>&1 || true
+          javap -classpath "$jar" -public 'rikka.shizuku.Shizuku$UserServiceArgs' >> build-verification/shizuku-public-api.txt 2>&1 || true
+          if grep -q 'newProcess' build-verification/shizuku-public-api.txt; then
+            echo "newProcess present in public API dump" >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "newProcess NOT present in public API dump (expected: it is private)" >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Upload Shizuku API dump
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: shizuku-api-dump
+          path: build-verification/
+          if-no-files-found: warn
+
       - name: Verify APK and print package metadata
         run: |
           apk=$(find app/build/outputs/apk/debug -name '*.apk' | head -n 1)

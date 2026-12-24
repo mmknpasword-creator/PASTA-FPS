@@ -1,6 +1,7 @@
 package com.pastafps.core.model.launch
 
 import com.pastafps.core.common.AppResult
+import com.pastafps.core.model.AppAvailabilityChecker
 import com.pastafps.core.model.FailureCodes
 import com.pastafps.core.model.GameLauncher
 import com.pastafps.core.model.GameLibraryRepository

@@ -85,6 +85,10 @@ Official guide: https://shizuku.rikka.app/guide/setup/
 
 ## Files
 - `domain/`: ShizukuIdentity, ConnectionStatus, OperationRegistry, OperationGuard, AuditLog, OperationRunner.
-- `platform/`: ShizukuMonitor (listeners, snapshot, permission request), ShizukuProcessRunner (bounded, timeout-enforced).
+- `platform/`: ShizukuMonitor (listeners, snapshot, permission request), ShizukuProcessRunner (binds a UserService per command, unbinds after).
+- `service/`: IShellService (AIDL), ShizukuShellService (runs inside Shizuku's process; re-checks the allowlist, limits, and timeout), ShellProtocol (pure rules and reply mapping).
+
+## Why a UserService
+CI run #2 showed `Shizuku.newProcess` is private in 13.1.5. The supported route is a UserService bound through `Shizuku.bindUserService`. The same allowlist, 512 B to 64 KB output limits, and timeouts apply, enforced in the service.
 - `ui/`: ShizukuControlViewModel, ShizukuControlScreen.
 - Manifest: `<queries>` for the Shizuku package; the official ShizukuProvider (requests no permission).
