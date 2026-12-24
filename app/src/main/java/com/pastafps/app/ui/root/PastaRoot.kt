@@ -25,6 +25,7 @@ import com.pastafps.app.di.AppContainer
 import com.pastafps.app.ui.home.PastaHomeScreen
 import com.pastafps.core.designsystem.theme.PastaColors
 import com.pastafps.feature.gamingspace.GamingSpaceViewModel
+import com.pastafps.feature.gamingspace.focus.GameFocusDependencies
 import com.pastafps.feature.gamingspace.ui.GamingSpaceScreen
 
 /** Top-level shell. Two tabs for now; more modules are added as their phases complete. */
@@ -38,10 +39,20 @@ fun PastaRoot(container: AppContainer) {
                 library = container.gameLibrary,
                 categories = container.categories,
                 installedApps = container.installedApps,
-                launcher = container.gameLauncher,
+                launchUseCase = container.launchUseCase,
             )
         },
     )
+
+    val focusDependencies = remember(container) {
+        GameFocusDependencies(
+            library = container.gameLibrary,
+            categories = container.categories,
+            availability = container.availabilityChecker,
+            launchUseCase = container.launchUseCase,
+            tracker = container.gameSessions,
+        )
+    }
 
     Scaffold(
         containerColor = PastaColors.Black,
@@ -67,6 +78,7 @@ fun PastaRoot(container: AppContainer) {
                 TAB_GAMING_SPACE -> GamingSpaceScreen(
                     viewModel = gamingViewModel,
                     iconProvider = container.appIcons,
+                    focusDependencies = focusDependencies,
                 )
                 else -> PastaHomeScreen()
             }

@@ -96,6 +96,7 @@ fun GameCard(
     onLaunch: () -> Unit,
     onToggleFavorite: () -> Unit,
     onEditProfile: () -> Unit,
+    onOpenFocus: () -> Unit,
 ) {
     Card(
         colors = CardDefaults.cardColors(containerColor = PastaColors.Charcoal),
@@ -107,7 +108,7 @@ fun GameCard(
         ) {
             AppIcon(game.packageName, iconProvider, Modifier.size(52.dp))
             Spacer(Modifier.width(12.dp))
-            Column(modifier = Modifier.weight(1f)) {
+            Column(modifier = Modifier.weight(1f).clickable(onClick = onOpenFocus)) {
                 Text(
                     text = game.label,
                     style = MaterialTheme.typography.titleMedium,
@@ -241,7 +242,7 @@ fun GameProfileSheet(
     categories: List<GameCategory>,
     iconProvider: AppIconProvider,
     onSave: (GameProfile) -> Unit,
-    onRequestRemove: () -> Unit,
+    onRequestRemove: (() -> Unit)?,
     onDismiss: () -> Unit,
 ) {
     var categoryId by remember(game.packageName) { mutableStateOf(game.profile.categoryId) }
@@ -324,7 +325,7 @@ fun GameProfileSheet(
                 colors = ButtonDefaults.buttonColors(containerColor = PastaColors.Red),
             ) { Text(stringResource(R.string.gs_save)) }
             Spacer(Modifier.height(4.dp))
-            TextButton(
+            if (onRequestRemove != null) TextButton(
                 onClick = onRequestRemove,
                 modifier = Modifier.fillMaxWidth(),
                 colors = ButtonDefaults.textButtonColors(contentColor = PastaColors.Error),
@@ -334,7 +335,7 @@ fun GameProfileSheet(
 }
 
 @Composable
-private fun modeLabel(mode: PerformanceMode): String = stringResource(
+internal fun modeLabel(mode: PerformanceMode): String = stringResource(
     when (mode) {
         PerformanceMode.BALANCED -> R.string.gs_mode_balanced
         PerformanceMode.PERFORMANCE -> R.string.gs_mode_performance

@@ -20,7 +20,11 @@ Status legend:
 | Categories: create and delete | WRITTEN | Duplicate check is case-insensitive. |
 | Room persistence (3 tables, FKs) | WRITTEN | Schema JSON produced at first build. |
 | Icon loading with LRU cache | WRITTEN | 4 MB cap. |
-| Game Turbo, floating panel | PLANNED | Next phase after Gaming Space is verified. |
+| Game Focus: select a game, load its profile, show saved vs applied settings | WRITTEN | Opens from Gaming Space. No device settings applied. |
+| Launch through the official launcher intent, with availability checks | WRITTEN | Missing, disabled, and unlaunchable apps are reported. |
+| Launch history (written only after a successful start) | WRITTEN | |
+| Game session tracking (in memory; overlay hook) | WRITTEN | Means "launch requested", not "game running". |
+| Game Turbo floating panel | PLANNED | Needs overlay permission; deferred by decision. |
 | AI Screen Translator | PLANNED | Inside Game Turbo. |
 | Shizuku integration | PLANNED | After Game Turbo is stable. |
 | Permission Center, Advanced Control | PLANNED | |

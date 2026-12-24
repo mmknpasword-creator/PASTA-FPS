@@ -20,6 +20,18 @@ interface LibraryDao {
     )
     fun observeRows(): Flow<List<LibraryGameRow>>
 
+    @Query(
+        """
+        SELECT lg.packageName, lg.label, lg.addedAt, lg.isFavorite, lg.categoryId,
+               lg.performanceMode, lg.notes, lg.lastLaunchedAt, lg.launchCount,
+               c.name AS categoryName
+        FROM library_games lg
+        LEFT JOIN categories c ON c.id = lg.categoryId
+        WHERE lg.packageName = :packageName
+        """
+    )
+    fun observeRow(packageName: String): Flow<LibraryGameRow?>
+
     /** Returns -1 when the package is already present (IGNORE), which makes adds idempotent. */
     @Insert(onConflict = OnConflictStrategy.IGNORE)
     suspend fun insertGame(entity: LibraryGameEntity): Long

@@ -12,6 +12,14 @@
 - 11 unit tests are written and have not run: 2 in `core:common`, 2 in `core:model`, 7 in `feature:gamingspace`.
 - Compose and Room signatures were written from memory. Mismatches are likely on the first compile.
 
+## Phase 3 limitations
+- Game Focus does not change any device setting. Performance modes are stored only.
+- PASTA FPS cannot detect when a launched game closes (no usage-access permission).
+- A hidden package and an uninstalled one both report NOT_INSTALLED.
+- The session is in memory and lost on process death.
+- Launch success means the start request succeeded, not that the game is on screen.
+- 13 unit tests added this phase and NOT RUN (see TEST_REPORT.md).
+
 ## Functional limits (by design, documented)
 - Installed apps are only those with a launcher entry. Apps Android hides from PASTA FPS cannot be added.
 - Launch failure and "not installed" look the same to the app (`getLaunchIntentForPackage` returns null for both).

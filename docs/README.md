@@ -2,10 +2,12 @@
 
 Native Android gaming performance platform (Kotlin, Jetpack Compose, Material 3).
 
-**Current milestone:** Phase 2 — Gaming Space. **Written, not compiled, not run on a device.**
+**Current milestone:** Phase 3 — Game Focus. **Written, not compiled, not run on a device.**
 
 ## Documents
 - `ARCHITECTURE.md` — modules, dependency rules, data flow, threading.
+- `GAME_FOCUS.md` — launch behavior, availability states, what is and is not applied.
+- `TEST_REPORT.md` — every test, marked NOT RUN.
 - `GAMING_SPACE.md` — what the Gaming Space does, and its package-visibility limits.
 - `DATA_MODEL.md` — Room tables and constraints.
 - `FEATURE_INVENTORY.md` — every feature with its real status.

@@ -10,6 +10,9 @@ import kotlinx.coroutines.flow.Flow
 interface GameLibraryRepository {
     fun observeLibrary(): Flow<List<LibraryGame>>
 
+    /** Emits the game with its profile, or null when it is not in the library (including after removal). */
+    fun observeGame(packageName: String): Flow<LibraryGame?>
+
     /** Idempotent: adding a game that is already in the library succeeds without change. */
     suspend fun addGame(packageName: String, label: String): AppResult<Unit>
 

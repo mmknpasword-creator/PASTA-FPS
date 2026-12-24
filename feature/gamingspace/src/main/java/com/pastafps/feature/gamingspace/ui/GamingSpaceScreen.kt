@@ -1,11 +1,7 @@
 package com.pastafps.feature.gamingspace.ui
 
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
@@ -15,53 +11,60 @@ import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.List
 import androidx.compose.material.icons.filled.Search
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.FloatingActionButton
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SnackbarHost
-import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.pastafps.core.designsystem.theme.PastaColors
 import com.pastafps.core.model.AppIconProvider
 import com.pastafps.core.model.LibraryGame
 import com.pastafps.feature.gamingspace.GamingSpaceViewModel
 import com.pastafps.feature.gamingspace.R
+import com.pastafps.feature.gamingspace.focus.GameFocusDependencies
+import com.pastafps.feature.gamingspace.state.GamingSpaceUiState
 import com.pastafps.feature.gamingspace.state.LibraryFilter
-import com.pastafps.feature.gamingspace.state.MessageKind
-import com.pastafps.core.designsystem.theme.PastaColors
 
 /**
- * Gaming Space screen. Every control here calls a real ViewModel action; nothing is decorative.
+ * Gaming Space. Tapping a game's name opens Game Focus. Every control calls a real ViewModel action.
  */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun GamingSpaceScreen(
     viewModel: GamingSpaceViewModel,
     iconProvider: AppIconProvider,
+    focusDependencies: GameFocusDependencies,
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
-    val snackbarHost = remember { SnackbarHostState() }
 
-    val messageText = state.message?.let { messageFor(it.kind) }
+    // System back closes Game Focus first, and only then leaves the app.
+    BackHandler(enabled = state.focusPackage != null, onBack = viewModel::closeFocus)
+
+    val focusPackage = state.focusPackage
+    if (focusPackage != null) {
+        GameFocusScreen(
+            packageName = focusPackage,
+            dependencies = focusDependencies,
+            iconProvider = iconProvider,
+            onBack = viewModel::closeFocus,
+        )
+        return
+    }
+
+    LibraryContent(state = state, viewModel = viewModel, iconProvider = iconProvider)
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun LibraryContent(
+    state: GamingSpaceUiState,
+    viewModel: GamingSpaceViewModel,
+    iconProvider: AppIconProvider,
+) {
+    val snackbarHost = remember { SnackbarHostState() }
+    val shownText = state.message?.let { messageText(it) }
     LaunchedEffect(state.message?.token) {
-        val text = messageText
-        if (text != null) snackbarHost.showSnackbar(text)
+        shownText?.let { snackbarHost.showSnackbar(it) }
     }
 
     Scaffold(
@@ -115,7 +118,7 @@ fun GamingSpaceScreen(
             )
             Spacer(Modifier.height(10.dp))
 
-            LazyRow(horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(8.dp)) {
+            LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 item {
                     FilterChip(
                         selected = state.filter == LibraryFilter.All,
@@ -157,8 +160,8 @@ fun GamingSpaceScreen(
                     body = null,
                 )
                 else -> LazyColumn(
-                    verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(10.dp),
-                    contentPadding = androidx.compose.foundation.layout.PaddingValues(bottom = 96.dp),
+                    verticalArrangement = Arrangement.spacedBy(10.dp),
+                    contentPadding = PaddingValues(bottom = 96.dp),
                 ) {
                     items(state.games, key = { it.packageName }) { game ->
                         GameCard(
@@ -167,6 +170,7 @@ fun GamingSpaceScreen(
                             onLaunch = { viewModel.launchGame(game) },
                             onToggleFavorite = { viewModel.toggleFavorite(game) },
                             onEditProfile = { viewModel.openProfile(game.packageName) },
+                            onOpenFocus = { viewModel.openFocus(game.packageName) },
                         )
                     }
                 }
@@ -241,17 +245,3 @@ private fun RemoveConfirmDialog(
         dismissButton = { TextButton(onClick = onCancel) { Text(stringResource(R.string.gs_cancel)) } },
     )
 }
-
-@Composable
-private fun messageFor(kind: MessageKind): String = stringResource(
-    when (kind) {
-        MessageKind.ADDED -> R.string.gs_msg_added
-        MessageKind.REMOVED -> R.string.gs_msg_removed
-        MessageKind.SAVED -> R.string.gs_msg_saved
-        MessageKind.LAUNCH_NOT_VISIBLE -> R.string.gs_msg_launch_not_visible
-        MessageKind.LAUNCH_FAILED -> R.string.gs_msg_launch_failed
-        MessageKind.CATEGORY_DUPLICATE -> R.string.gs_msg_category_duplicate
-        MessageKind.CATEGORY_INVALID -> R.string.gs_msg_category_invalid
-        MessageKind.ERROR -> R.string.gs_msg_error
-    },
-)

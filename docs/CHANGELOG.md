@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.3.0-phase3 (unverified: not compiled)
+- Game Focus: select a game from Gaming Space and see its saved profile.
+- Clear split between settings applied inside PASTA FPS and settings saved only.
+- Launch pipeline shared by Gaming Space and Game Focus: availability, launch, session, history.
+- Availability states: AVAILABLE, NOT_INSTALLED, DISABLED, NOT_LAUNCHABLE.
+- Session tracker in memory, as the overlay hook. No overlay permission requested.
+- System Back closes Game Focus before leaving the app.
+- 13 unit tests written, NOT RUN.
+
 ## 0.2.0-phase2 (unverified: not compiled)
 - Added modules `:core:model`, `:core:data` (Room, PackageManager adapters) and `:feature:gamingspace`.
 - Gaming Space: installed-app discovery with launcher-based `<queries>`, library add/remove, search, filters, favorites, categories, per-game profiles, launch history.

@@ -13,7 +13,12 @@ import com.pastafps.core.model.AppIconProvider
 import com.pastafps.core.model.CategoryRepository
 import com.pastafps.core.model.GameLauncher
 import com.pastafps.core.model.GameLibraryRepository
+import com.pastafps.core.data.platform.PackageAppAvailabilityChecker
+import com.pastafps.core.model.AppAvailabilityChecker
 import com.pastafps.core.model.InstalledAppsRepository
+import com.pastafps.core.model.launch.GameSessionTracker
+import com.pastafps.core.model.launch.InMemoryGameSessionTracker
+import com.pastafps.core.model.launch.LaunchGameUseCase
 
 /**
  * Manual dependency container. Created once by the Application class.
@@ -36,5 +41,13 @@ class AppContainer(appContext: Context) {
     val gameLauncher: GameLauncher by lazy { PackageGameLauncher(appContext) }
     val appIcons: AppIconProvider by lazy {
         PackageAppIconProvider(appContext.packageManager, dispatchers.io)
+    }
+    val availabilityChecker: AppAvailabilityChecker by lazy {
+        PackageAppAvailabilityChecker(appContext.packageManager, dispatchers.io)
+    }
+    /** One tracker for the whole process; the future Game Turbo overlay will observe it. */
+    val gameSessions: GameSessionTracker by lazy { InMemoryGameSessionTracker() }
+    val launchUseCase: LaunchGameUseCase by lazy {
+        LaunchGameUseCase(availabilityChecker, gameLauncher, gameLibrary, gameSessions)
     }
 }

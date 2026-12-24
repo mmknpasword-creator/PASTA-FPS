@@ -6,15 +6,15 @@ import androidx.lifecycle.viewModelScope
 import com.pastafps.core.common.AppResult
 import com.pastafps.core.model.CategoryRepository
 import com.pastafps.core.model.FailureCodes
-import com.pastafps.core.model.GameLauncher
+import com.pastafps.core.model.GameCategory
 import com.pastafps.core.model.GameLibraryRepository
 import com.pastafps.core.model.GameProfile
 import com.pastafps.core.model.InstalledApp
 import com.pastafps.core.model.InstalledAppsRepository
 import com.pastafps.core.model.LibraryGame
 import com.pastafps.core.model.MAX_CATEGORY_NAME
-import com.pastafps.core.model.GameCategory
 import com.pastafps.core.model.code
+import com.pastafps.core.model.launch.LaunchGameUseCase
 import com.pastafps.feature.gamingspace.state.GamingSpaceUiState
 import com.pastafps.feature.gamingspace.state.InstalledLoad
 import com.pastafps.feature.gamingspace.state.LibraryFilter
@@ -22,25 +22,25 @@ import com.pastafps.feature.gamingspace.state.MessageKind
 import com.pastafps.feature.gamingspace.state.UiControls
 import com.pastafps.feature.gamingspace.state.UiMessage
 import com.pastafps.feature.gamingspace.state.applyFilter
+import com.pastafps.feature.gamingspace.state.launchMessage
 import com.pastafps.feature.gamingspace.state.matchesSearch
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 /**
- * Owns Gaming Space state. Holds no Android Context and no database references:
- * everything goes through the repository and launcher interfaces passed in.
+ * Owns Gaming Space state. No Android Context and no database references:
+ * everything goes through the repository and use-case interfaces passed in.
  */
 class GamingSpaceViewModel(
     private val library: GameLibraryRepository,
     private val categories: CategoryRepository,
     private val installedApps: InstalledAppsRepository,
-    private val launcher: GameLauncher,
-    private val clock: () -> Long = System::currentTimeMillis,
+    private val launchUseCase: LaunchGameUseCase,
 ) : ViewModel() {
 
     private val controls = MutableStateFlow(UiControls())
@@ -57,6 +57,12 @@ class GamingSpaceViewModel(
     fun setQuery(text: String) = controls.update { it.copy(query = text) }
 
     fun setFilter(filter: LibraryFilter) = controls.update { it.copy(filter = filter) }
+
+    // ---- game focus (selection) -------------------------------------------
+
+    fun openFocus(packageName: String) = controls.update { it.copy(focusPackage = packageName) }
+
+    fun closeFocus() = controls.update { it.copy(focusPackage = null) }
 
     // ---- add-from-installed sheet -----------------------------------------
 
@@ -119,23 +125,16 @@ class GamingSpaceViewModel(
         val packageName = controls.value.pendingRemovePackage ?: return
         viewModelScope.launch {
             val result = library.removeGame(packageName)
-            controls.update { it.copy(pendingRemovePackage = null, profilePackage = null) }
+            controls.update { it.copy(pendingRemovePackage = null, profilePackage = null, focusPackage = null) }
             post(if (result is AppResult.Success) MessageKind.REMOVED else MessageKind.ERROR)
         }
     }
 
-    // ---- launch -------------------------------------------------------------
+    // ---- launch (shared use case with Game Focus) -------------------------
 
-    fun launchGame(game: LibraryGame) {
-        when (val result = launcher.launch(game.packageName)) {
-            is AppResult.Success -> viewModelScope.launch {
-                library.recordLaunch(game.packageName, clock())
-            }
-            is AppResult.Failure -> post(
-                if (result.code() == FailureCodes.NOT_VISIBLE) MessageKind.LAUNCH_NOT_VISIBLE
-                else MessageKind.LAUNCH_FAILED,
-            )
-        }
+    fun launchGame(game: LibraryGame) = viewModelScope.launch {
+        val outcome = launchUseCase.launch(game)
+        controls.update { it.copy(message = launchMessage(outcome, System.nanoTime())) }
     }
 
     // ---- categories ---------------------------------------------------------
@@ -174,7 +173,7 @@ class GamingSpaceViewModel(
         c: UiControls,
     ): GamingSpaceUiState {
         val inLibrary = games.mapTo(HashSet()) { it.packageName }
-        val loadedApps = (c.installed as? InstalledLoad.Loaded)?.apps.orEmpty()
+        val loadedApps: List<InstalledApp> = (c.installed as? InstalledLoad.Loaded)?.apps.orEmpty()
         val candidates = loadedApps
             .filter { it.packageName !in inLibrary && matchesSearch(it.label, it.packageName, c.addQuery) }
             .sortedWith(compareByDescending<InstalledApp> { it.suggestedGame }.thenBy { it.label.lowercase() })
@@ -193,6 +192,7 @@ class GamingSpaceViewModel(
             profileGame = c.profilePackage?.let { pkg -> games.firstOrNull { it.packageName == pkg } },
             pendingRemoval = c.pendingRemovePackage?.let { pkg -> games.firstOrNull { it.packageName == pkg } },
             categoriesOpen = c.categoriesOpen,
+            focusPackage = c.focusPackage,
             message = c.message,
         )
     }
@@ -203,11 +203,11 @@ class GamingSpaceViewModel(
             library: GameLibraryRepository,
             categories: CategoryRepository,
             installedApps: InstalledAppsRepository,
-            launcher: GameLauncher,
+            launchUseCase: LaunchGameUseCase,
         ): ViewModelProvider.Factory = object : ViewModelProvider.Factory {
             @Suppress("UNCHECKED_CAST")
             override fun <T : ViewModel> create(modelClass: Class<T>): T =
-                GamingSpaceViewModel(library, categories, installedApps, launcher) as T
+                GamingSpaceViewModel(library, categories, installedApps, launchUseCase) as T
         }
     }
 }

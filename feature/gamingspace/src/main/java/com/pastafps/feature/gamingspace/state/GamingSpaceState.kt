@@ -3,6 +3,7 @@ package com.pastafps.feature.gamingspace.state
 import com.pastafps.core.model.GameCategory
 import com.pastafps.core.model.InstalledApp
 import com.pastafps.core.model.LibraryGame
+import com.pastafps.core.model.launch.AppAvailability
 
 sealed interface LibraryFilter {
     data object All : LibraryFilter
@@ -20,12 +21,20 @@ sealed interface InstalledLoad {
 }
 
 enum class MessageKind {
-    ADDED, REMOVED, SAVED, LAUNCH_NOT_VISIBLE, LAUNCH_FAILED,
+    ADDED, REMOVED, SAVED,
+    LAUNCHED, HISTORY_NOT_SAVED, LAUNCH_UNAVAILABLE, LAUNCH_NOT_VISIBLE, LAUNCH_FAILED,
     CATEGORY_DUPLICATE, CATEGORY_INVALID, ERROR,
 }
 
-/** [token] changes for every message so repeated identical messages still show. */
-data class UiMessage(val kind: MessageKind, val token: Long)
+/**
+ * [token] changes for every message so repeated identical messages still show.
+ * [availability] is set only for [MessageKind.LAUNCH_UNAVAILABLE] and says why.
+ */
+data class UiMessage(
+    val kind: MessageKind,
+    val token: Long,
+    val availability: AppAvailability? = null,
+)
 
 data class GamingSpaceUiState(
     val games: List<LibraryGame> = emptyList(),
@@ -41,6 +50,7 @@ data class GamingSpaceUiState(
     val profileGame: LibraryGame? = null,
     val pendingRemoval: LibraryGame? = null,
     val categoriesOpen: Boolean = false,
+    val focusPackage: String? = null,
     val message: UiMessage? = null,
 )
 
@@ -54,6 +64,7 @@ data class UiControls(
     val profilePackage: String? = null,
     val pendingRemovePackage: String? = null,
     val categoriesOpen: Boolean = false,
+    val focusPackage: String? = null,
     val message: UiMessage? = null,
 )
 

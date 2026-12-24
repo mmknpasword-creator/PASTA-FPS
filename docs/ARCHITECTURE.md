@@ -40,5 +40,11 @@ The ViewModel is created with a manual `ViewModelProvider.Factory`. Hilt/Koin ar
 - `AppLanguage` sets the per-app locale to `ar` on first launch using AppCompat per-app locales.
 - Layout direction follows the locale automatically (RTL for Arabic, LTR for English). Direction is not forced in code.
 
+## Launch and focus (Phase 3)
+- `:core:model/launch`: `LaunchGameUseCase` (availability, then launch, then session and history), `GameSessionTracker` (StateFlow hook for the overlay), `AppAvailability`.
+- `:core:model/focus`: `buildFocusReport`, which states for every setting whether it is applied and why it is not.
+- `:feature:gamingspace/focus`: `GameFocusViewModel` and `GameFocusDependencies`.
+- Gaming Space and Game Focus share one launch use case, so behavior is identical on both paths.
+
 ## Translator and Shizuku (interfaces planned, not implemented)
 Unchanged from Phase 1: translator interfaces (`ScreenRegionCapture`, `TextRecognizer`, `Translator`) and the Shizuku `OperationRegistry` allowlist are designed in the planning notes and will be added in their phases. No code for them exists yet.

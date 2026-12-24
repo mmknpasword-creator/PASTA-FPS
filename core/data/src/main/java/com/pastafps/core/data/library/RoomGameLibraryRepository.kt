@@ -28,6 +28,11 @@ class RoomGameLibraryRepository(
             .map { rows -> rows.map { it.toModel() } }
             .flowOn(io)
 
+    override fun observeGame(packageName: String): Flow<LibraryGame?> =
+        db.libraryDao().observeRow(packageName)
+            .map { row -> row?.toModel() }
+            .flowOn(io)
+
     override suspend fun addGame(packageName: String, label: String): AppResult<Unit> =
         dbCall(io) {
             require(packageName.isNotBlank()) { "packageName must not be blank" }
