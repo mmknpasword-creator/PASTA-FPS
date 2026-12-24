@@ -24,7 +24,7 @@ import com.pastafps.core.designsystem.theme.PastaColors
 @Composable
 fun PastaHomeScreen() {
     val modules = listOf(
-        R.string.module_gaming_space to R.string.status_in_progress,
+        R.string.module_gaming_space to R.string.status_written,
         R.string.module_game_turbo to R.string.status_planned,
         R.string.module_translator to R.string.status_planned,
         R.string.module_shizuku to R.string.status_planned,

@@ -1,51 +1,44 @@
 # Architecture
 
-## Modules (implemented in Phase 1)
+## Modules
 
-| Module | Purpose |
-|---|---|
-| `:app` | Application entry, Activity, navigation host, per-app language control. |
-| `:core:common` | Pure Kotlin: `AppResult`, typed `UnavailableReason`, `FeatureStatus` vocabulary, injectable `DispatcherProvider`. No Android dependencies. |
-| `:core:designsystem` | PASTA FPS colors, Material 3 dark theme, typography. |
+| Module | Kind | Responsibility | Status |
+|---|---|---|---|
+| `:app` | Android app | Application, Activity, dependency container (`AppContainer`), root navigation, per-app language | Phase 2 (source) |
+| `:core:common` | Android library (pure logic) | `AppResult`, `UnavailableReason`, `FeatureStatus`, `DispatcherProvider` | Phase 1 (source) |
+| `:core:model` | Android library (domain) | Domain models, failure codes, repository and platform **interfaces** | Phase 2 (source) |
+| `:core:data` | Android library (implementation) | Room database, DAOs, repository implementations, PackageManager adapters | Phase 2 (source) |
+| `:core:designsystem` | Android library (Compose) | PASTA FPS colors, Material 3 dark theme, typography | Phase 1 (source) |
+| `:feature:gamingspace` | Android library (Compose) | Gaming Space screen, ViewModel, filter logic, strings | Phase 2 (source) |
 
 ## Dependency rules
-- `:app` may depend on any module.
-- Feature modules depend on `:core:*` only, never on `:app`.
-- `:core:common` depends on nothing Android-specific.
-- Feature modules never depend on each other directly; shared contracts live in `:core:*`.
+- `:app` may depend on any module and is the only place where implementations are chosen.
+- Feature modules depend on `:core:model` (interfaces) and `:core:designsystem`. They never import `:core:data` and never import Room.
+- `:core:data` implements `:core:model` interfaces. Replacing Room means writing a new implementation of the same interfaces and changing one line in `AppContainer`.
+- Feature modules never depend on each other.
 
-## Language
-- Default resources (`values/`) are **Arabic**. `values-en/` provides English.
-- `AppLanguage` sets the per-app locale to `ar` on first launch via AppCompat per-app locales. The choice persists, does not change the system locale, and layout direction follows the locale automatically (RTL for Arabic, LTR for English).
+## Data flow (Gaming Space)
+```
+GamingSpaceScreen (Compose)
+   └─ GamingSpaceViewModel  (StateFlow<GamingSpaceUiState>)
+        ├─ GameLibraryRepository   (interface, :core:model)
+        │     └─ RoomGameLibraryRepository (:core:data) → LibraryDatabase (Room, SQLite)
+        ├─ CategoryRepository      (interface) → RoomCategoryRepository
+        ├─ InstalledAppsRepository (interface) → PackageInstalledAppsRepository (PackageManager)
+        └─ GameLauncher            (interface) → PackageGameLauncher (startActivity)
+   AppIconProvider (interface) → PackageAppIconProvider (LruCache, 4 MB)
+```
+The ViewModel is created with a manual `ViewModelProvider.Factory`. Hilt/Koin are not used, so there are no unverified DI dependencies.
 
-## Planned modules (interfaces prepared in later phases, not created yet)
+## Threading
+- All database and PackageManager work runs on `DispatcherProvider.io`.
+- The ViewModel's `StateFlow` is shared with `SharingStarted.WhileSubscribed(5 s)`, so no collection happens while the screen is not visible.
+- No service, worker, polling loop, wake lock, or screen capture exists in Phase 2.
 
-| Planned module | Milestone |
-|---|---|
-| `:feature:gamingspace` | Phase 2 — discovery, library, profiles |
-| `:feature:gameturbo` | Phase 3 — floating panel, game focus, dashboard |
-| `:feature:translator` | Phase 4 — inside Game Turbo; OCR and translation behind interfaces |
-| `:feature:shizuku` | Phase 5 — official Shizuku API, allowlisted operations |
-| `:feature:permissions` | Phase 6 — Permission Center and Advanced Control |
-| `:feature:performance` | Phase 7 — AI Performance Engine, System Monitor |
-| `:feature:thermal` | Phase 8 — Thermal Guard, Battery Intelligence |
-| `:feature:maintenance` | Phase 9 — Smart Cleaner, Network Center, App Manager |
-| `:feature:privacy` | Phase 10 — Privacy, Settings, Uninstall Center |
+## Language and direction
+- Default resources are Arabic (`values/`); English is in `values-en/`.
+- `AppLanguage` sets the per-app locale to `ar` on first launch using AppCompat per-app locales.
+- Layout direction follows the locale automatically (RTL for Arabic, LTR for English). Direction is not forced in code.
 
-## Translator architecture (decided now, implemented later)
-The translator is split so ML Kit translation can be added without restructuring:
-- `ScreenRegionCapture` — MediaProjection-backed, one-shot, region-limited (Phase 4).
-- `TextRecognizer` — interface; ML Kit or an Arabic-capable OCR engine implements it.
-- `Translator` — interface; a null/“not installed” implementation is used until ML Kit translation is added.
-- `TranslationSession` — coroutine-scoped job that is cancellable and releases Bitmaps on completion.
-Only the interfaces and `:core:common` result types are fixed now.
-
-## Shizuku architecture (decided now, implemented after Game Turbo is stable)
-- An `OperationRegistry` allowlist: each operation has id, description, required identity (ADB/Root), compatibility check, permission check, reversibility, risk level, confirmation, and audit entry.
-- No API accepts raw shell strings from the UI or AI output.
-- Binder lifecycle is owned by one `ShizukuConnection` object that handles binder death and permission revocation.
-
-## Performance rules (enforced by design)
-- No permanent background services in Phase 1.
-- No polling, wake locks, OCR, or screen capture anywhere in the current code.
-- Coroutines are injected through `DispatcherProvider`; no direct `Dispatchers` use in feature code.
+## Translator and Shizuku (interfaces planned, not implemented)
+Unchanged from Phase 1: translator interfaces (`ScreenRegionCapture`, `TextRecognizer`, `Translator`) and the Shizuku `OperationRegistry` allowlist are designed in the planning notes and will be added in their phases. No code for them exists yet.

@@ -1,20 +1,24 @@
-# Known limitations and blockers (Phase 1)
+# Known limitations and blockers
 
-## Blockers
-1. **No network in the dev container.** Gradle, Android SDK, and Maven dependencies cannot be fetched. Build and tests are therefore unverified.
-2. **No Android SDK or Gradle installed.** Required before `assembleDebug` can run.
-3. **Gradle wrapper not generated.** `gradlew` and its JAR are missing.
+## Blockers (current)
+1. **No network in the development container.** Gradle, the Android SDK, and all dependencies cannot be downloaded. No build or test has run.
+2. **No Android SDK or Gradle installed.** Required before `assembleDebug`.
+3. **Gradle wrapper JAR not generated.** Needs `gradle wrapper --gradle-version 8.9`.
+4. **Room schema JSON not generated.** Produced by the first build.
 
-## Unverified items
-- All Kotlin and XML has been written but NOT compiled. XML well-formedness was checked; Kotlin was not.
-- Dependency versions are unresolved.
-- `AppResultTest` has not been executed.
-- The launcher icon is a placeholder.
-- Arabic per-app locale behaviour has not been run on a device.
+## Unverified code
+- All Kotlin and XML is unverified. XML is well-formed (checked). Kotlin has been checked for import resolution and string-key coverage only; it has not been compiled.
+- The `dbCall` import check was reviewed by hand. The automated checker had a false positive on a generic `internal fun`.
+- 11 unit tests are written and have not run: 2 in `core:common`, 2 in `core:model`, 7 in `feature:gamingspace`.
+- Compose and Room signatures were written from memory. Mismatches are likely on the first compile.
 
-## Scope limits in Phase 1
-- No feature works beyond the placeholder home screen.
-- No ML Kit translation (planned; architecture only).
-- No Shizuku code.
-- No device measurements of any kind (none are simulated).
-- OPPO A6x compatibility is not yet tested; this requires physical hardware.
+## Functional limits (by design, documented)
+- Installed apps are only those with a launcher entry. Apps Android hides from PASTA FPS cannot be added.
+- Launch failure and "not installed" look the same to the app (`getLaunchIntentForPackage` returns null for both).
+- "Suggested game" relies on developer-declared category or flag, so it can be wrong.
+- Performance mode is stored only. No device behavior changes in Phase 2.
+- Category names are unique case-insensitively in code but not by a database collation index.
+- Icon cache is in memory and cleared when the process ends.
+
+## Not tested on hardware
+- OPPO A6x behavior, package visibility on its ROM, icon rendering, and Arabic font rendering have not been tested. All require the physical device.

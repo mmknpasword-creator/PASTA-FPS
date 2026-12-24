@@ -4,7 +4,7 @@
     <string name="app_name">PASTA FPS</string>
     <string name="home_title">PASTA FPS</string>
     <string name="home_subtitle">منصة أداء الألعاب لأجهزة أندرويد</string>
-    <string name="home_phase_label">المرحلة الحالية: المرحلة 1 — هيكل المشروع</string>
+    <string name="home_phase_label">المرحلة الحالية: المرحلة 2 — مساحة الألعاب (لم تُختبر بعد)</string>
     <string name="module_gaming_space">مساحة الألعاب</string>
     <string name="module_game_turbo">Game Turbo</string>
     <string name="module_translator">مترجم الشاشة</string>
@@ -13,4 +13,7 @@
     <string name="status_planned">مخطط</string>
     <string name="status_in_progress">قيد التنفيذ</string>
     <string name="status_done">مكتمل</string>
+    <string name="status_written">مكتوب — غير مُختبر</string>
+    <string name="tab_gaming_space">مساحة الألعاب</string>
+    <string name="tab_overview">نظرة عامة</string>
 </resources>

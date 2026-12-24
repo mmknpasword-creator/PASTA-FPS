@@ -1,0 +1,78 @@
+package com.pastafps.app.ui.root
+
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Home
+import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material3.Icon
+import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import androidx.lifecycle.viewmodel.compose.viewModel
+import com.pastafps.app.R
+import com.pastafps.app.di.AppContainer
+import com.pastafps.app.ui.home.PastaHomeScreen
+import com.pastafps.core.designsystem.theme.PastaColors
+import com.pastafps.feature.gamingspace.GamingSpaceViewModel
+import com.pastafps.feature.gamingspace.ui.GamingSpaceScreen
+
+/** Top-level shell. Two tabs for now; more modules are added as their phases complete. */
+@Composable
+fun PastaRoot(container: AppContainer) {
+    var tab by rememberSaveable { mutableStateOf(TAB_GAMING_SPACE) }
+
+    val gamingViewModel = viewModel<GamingSpaceViewModel>(
+        factory = remember(container) {
+            GamingSpaceViewModel.factory(
+                library = container.gameLibrary,
+                categories = container.categories,
+                installedApps = container.installedApps,
+                launcher = container.gameLauncher,
+            )
+        },
+    )
+
+    Scaffold(
+        containerColor = PastaColors.Black,
+        bottomBar = {
+            NavigationBar(containerColor = PastaColors.Charcoal) {
+                NavigationBarItem(
+                    selected = tab == TAB_GAMING_SPACE,
+                    onClick = { tab = TAB_GAMING_SPACE },
+                    icon = { Icon(Icons.Filled.PlayArrow, contentDescription = null) },
+                    label = { Text(stringResource(R.string.tab_gaming_space)) },
+                )
+                NavigationBarItem(
+                    selected = tab == TAB_OVERVIEW,
+                    onClick = { tab = TAB_OVERVIEW },
+                    icon = { Icon(Icons.Filled.Home, contentDescription = null) },
+                    label = { Text(stringResource(R.string.tab_overview)) },
+                )
+            }
+        },
+    ) { padding ->
+        Box(modifier = Modifier.fillMaxSize().padding(padding)) {
+            when (tab) {
+                TAB_GAMING_SPACE -> GamingSpaceScreen(
+                    viewModel = gamingViewModel,
+                    iconProvider = container.appIcons,
+                )
+                else -> PastaHomeScreen()
+            }
+        }
+    }
+}
+
+private const val TAB_GAMING_SPACE = 0
+private const val TAB_OVERVIEW = 1

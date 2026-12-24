@@ -4,6 +4,15 @@
     <!-- Phase 1 requests NO runtime permissions. Each permission is added only
          with the feature that needs it, following PERMISSIONS.md. -->
 
+    <!-- Package visibility (Android 11+): lets PASTA FPS see apps that have a launcher
+         entry, and nothing else. QUERY_ALL_PACKAGES is intentionally NOT requested. -->
+    <queries>
+        <intent>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.LAUNCHER" />
+        </intent>
+    </queries>
+
     <application
         android:name=".PastaFpsApplication"
         android:allowBackup="false"

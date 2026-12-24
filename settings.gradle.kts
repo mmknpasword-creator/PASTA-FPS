@@ -18,4 +18,7 @@ rootProject.name = "PastaFPS"
 
 include(":app")
 include(":core:common")
+include(":core:model")
+include(":core:data")
 include(":core:designsystem")
+include(":feature:gamingspace")

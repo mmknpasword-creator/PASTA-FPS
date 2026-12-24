@@ -1,20 +1,29 @@
 # Feature inventory
 
-Status legend: DONE (verified), WRITTEN (source exists, not compiled or tested), PLANNED.
+Status legend:
+- **WRITTEN**: source exists; not compiled, not tested on a device.
+- **VERIFIED**: built and tested successfully (none yet).
+- **PLANNED**: not started.
 
 | Area | Status | Notes |
 |---|---|---|
-| Gradle project, version catalog, module structure | WRITTEN | Not built. Gradle wrapper JAR not yet generated. |
-| Application + Activity | WRITTEN | Not run on a device. |
-| Arabic default language, English option | WRITTEN | Per-app locale via AppCompat; language switch UI is Phase 2/10. |
-| PASTA FPS color identity and Material 3 dark theme | WRITTEN | Placeholder launcher icon. |
-| Phase 1 home screen (module map) | WRITTEN | Static text; no functional modules yet. |
-| `AppResult` / `UnavailableReason` / `FeatureStatus` | WRITTEN | One unit test file written, NOT run. |
-| Gaming Space (discovery, library, profiles) | PLANNED | Phase 2. |
-| Game Turbo, floating panel | PLANNED | Phase 3. |
-| AI Screen Translator | PLANNED | Phase 4. Architecture interfaces only in Phase 1 docs. |
-| Shizuku integration | PLANNED | Phase 5, after Game Turbo is stable. |
-| Permission Center | PLANNED | Phase 6. |
-| Thermal Guard, AI Performance, System Monitor | PLANNED | Phases 7–8. |
-| Smart Cleaner, Network Center, App Manager | PLANNED | Phase 9. |
-| Privacy Center, Settings, Uninstall Center | PLANNED | Phase 10. |
+| Gradle project, version catalog, 6 modules | WRITTEN | Wrapper JAR not generated. |
+| Application, Activity, AppContainer | WRITTEN | |
+| Arabic default language, English option | WRITTEN | Per-app locale; language switch UI planned. |
+| PASTA FPS theme and launcher icon | WRITTEN | Placeholder icon. |
+| Navigation shell (Gaming Space, Overview tabs) | WRITTEN | |
+| Installed-app discovery (launcher intent, `<queries>`) | WRITTEN | Package-visibility limits documented in GAMING_SPACE.md. |
+| Game library: add, remove (confirmed), favorites | WRITTEN | Removal never uninstalls. |
+| Search and filters (All, Favorites, Recent, category) | WRITTEN | Unit tests written, not run. |
+| Launch game and usage history | WRITTEN | Launch recorded after successful start. |
+| Per-game profile (category, mode, notes) | WRITTEN | Mode is stored only; Game Turbo applies it later. |
+| Categories: create and delete | WRITTEN | Duplicate check is case-insensitive. |
+| Room persistence (3 tables, FKs) | WRITTEN | Schema JSON produced at first build. |
+| Icon loading with LRU cache | WRITTEN | 4 MB cap. |
+| Game Turbo, floating panel | PLANNED | Next phase after Gaming Space is verified. |
+| AI Screen Translator | PLANNED | Inside Game Turbo. |
+| Shizuku integration | PLANNED | After Game Turbo is stable. |
+| Permission Center, Advanced Control | PLANNED | |
+| Thermal Guard, AI Performance Engine, System Monitor | PLANNED | |
+| Smart Cleaner, Network Center, App Manager | PLANNED | |
+| Privacy Center, Settings, Uninstall Center | PLANNED | |
