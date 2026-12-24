@@ -1,5 +1,37 @@
 # Test report
 
+## Phase 4 (all NOT RUN: no compiler or test runner available)
+
+### :core:model
+| Test class | Cases | Covers |
+|---|---|---|
+| `DeviceMetricsTest` | 6 | Thermal code mapping and rejection of unknown codes; battery percentage and invalid inputs; battery temperature conversion; charging statuses; memory used. |
+| `PixelRulesTest` | 7 | Selection clamping, minimum size, inverted rectangles; blocked-capture detection on black, bright, and empty samples. |
+| `TranslationPipelineTest` | 10 | Explicit source; automatic source re-reading Chinese; empty OCR; Arabic refused as source; same source and target; unsupported target; undetermined language; translator and OCR failures passed through; release closes all stages. |
+| `CaptureTypesTest` | 1 | Failure vocabulary the UI relies on. |
+
+### :feature:gameturbo
+| Test class | Cases | Covers |
+|---|---|---|
+| `GameTurboViewModelTest` | 6 | Profile and snapshot load; saved mode reported as not applied; CPU and GPU stay Unavailable; a failed refresh keeps the last good snapshot; launch refused when unavailable; successful launch recorded. |
+| `ScreenTranslatorViewModelTest` | 10 | Denied consent; consent without a pending request ignored; one frame captured; blank frame; selection clamping and tiny-selection rejection; crop and release; retry on the same frame; Arabic refused as source; failed translation shown as a result; close releases frame and pipeline; no-frame translate is a no-op. |
+| `FrameGeometryTest` | 7 | Letterbox layout; coordinate inverse; drag-to-frame conversion; normalized reversed drags; tiny and invalid geometry rejected. |
+
+### Phase 2 and 3 tests remain written and NOT RUN.
+
+## Static checks run in Phase 4 (these ran)
+- Project-internal imports: 360 checked, 0 unresolved (after restoring a Phase 3 fakes file overwritten in Phase 4 work).
+- String keys: 102 Game Turbo keys and 81 Gaming Space keys, all present in Arabic and English. No unused Game Turbo keys.
+- XML: 20 files, all well-formed.
+- Permissions: only FOREGROUND_SERVICE and FOREGROUND_SERVICE_MEDIA_PROJECTION added (normal, in the data module). No overlay, microphone, storage, or all-packages permission.
+- No overlay APIs, no device-setting writes, no brightness, refresh-rate, DND, or power-mode calls, no file writes of captured frames, no network calls in PASTA FPS code.
+
+## Required before trusting any of this
+1. `./gradlew assembleDebug`, then `./gradlew test`, then `./gradlew lint`. Record the counts here.
+2. On the OPPO A6x: check the consent dialog, the capture notification, Android 14 behavior, and blank-frame handling in a FLAG_SECURE app.
+3. Check ML Kit OCR on Latin, Chinese, Japanese, and Korean screenshots. Check each translation pair after its model downloads.
+4. Check that battery and thermal readings match the system settings.
+
 **Status: NOTHING HAS BEEN COMPILED OR RUN.** No compiler, Gradle, or test runner is available in this environment.
 Every test below is **NOT RUN**. Nothing here counts as passing.
 

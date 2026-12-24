@@ -7,6 +7,16 @@
 - The manifest contains a `<queries>` block for `ACTION_MAIN` + `CATEGORY_LAUNCHER`. This is how PASTA FPS sees launchable apps on Android 11+.
 - `QUERY_ALL_PACKAGES` is deliberately not requested. Its use requires a store-policy justification, and launcher-based discovery covers the need.
 
+## Phase 4 additions (normal permissions, granted at install)
+| Permission | Why | Notes |
+|---|---|---|
+| FOREGROUND_SERVICE | Lets the capture service run in the foreground | Declared in `:core:data` manifest |
+| FOREGROUND_SERVICE_MEDIA_PROJECTION | Required for a mediaProjection foreground service on Android 14+ | Declared in `:core:data` manifest |
+
+Screen capture consent is **not** a manifest permission. Android shows its own dialog every time (MediaProjection).
+POST_NOTIFICATIONS is **not** requested. On Android 13+ the capture notification may be hidden, but the service still runs.
+No overlay permission, no microphone, no storage permission.
+
 ## Planned permissions (added only with their features)
 
 | Permission / access | Feature | Phase | Status |

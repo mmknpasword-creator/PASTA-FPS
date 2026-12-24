@@ -24,7 +24,17 @@ Status legend:
 | Launch through the official launcher intent, with availability checks | WRITTEN | Missing, disabled, and unlaunchable apps are reported. |
 | Launch history (written only after a successful start) | WRITTEN | |
 | Game session tracking (in memory; overlay hook) | WRITTEN | Means "launch requested", not "game running". |
-| Game Turbo floating panel | PLANNED | Needs overlay permission; deferred by decision. |
+| Game Turbo in-app dashboard (connected to game and Room profile) | WRITTEN | Measured / saved / applied sections kept separate. |
+| Measured metrics: RAM, battery, battery temperature, thermal status, refresh rate | WRITTEN | Each reading is Measured or Unavailable. Expected to work; unverified on device. |
+| CPU, GPU, FPS readings | WRITTEN (as Unavailable) | No public API. Always shown as Unavailable. |
+| AI Screen Translator inside Game Turbo | WRITTEN | Explicit action and per-session consent. |
+| MediaProjection capture, one frame, foreground service | WRITTEN | Android 14+ behavior UNVERIFIED. |
+| Region selection on the held frame | WRITTEN | Drag selection with fit-to-frame coordinate mapping. |
+| OCR: English, Chinese, Japanese, Korean | WRITTEN | ML Kit; UNVERIFIED on device. |
+| Arabic OCR | NOT SUPPORTED | Refused as a source. Not claimed. |
+| Language detection and translation to Arabic and English | WRITTEN | ML Kit; model download needs network; UNVERIFIED. |
+| Copy, retry, close, language selection | WRITTEN | |
+| Game Turbo floating overlay | PLANNED | Needs SYSTEM_ALERT_WINDOW; deferred by decision. |
 | AI Screen Translator | PLANNED | Inside Game Turbo. |
 | Shizuku integration | PLANNED | After Game Turbo is stable. |
 | Permission Center, Advanced Control | PLANNED | |

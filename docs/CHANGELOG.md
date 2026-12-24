@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.4.0-phase4 (unverified: not compiled)
+- Game Turbo in-app dashboard connected to the selected game and its Room profile.
+- Measured metrics (RAM, battery, battery temperature, thermal status, refresh rate) through public APIs. CPU, GPU, and FPS are always Unavailable.
+- AI Screen Translator inside Game Turbo: explicit capture, per-session MediaProjection consent, one frame, region selection, OCR, detection, translation to Arabic (default) or English, copy, retry, close.
+- Capture foreground service (session-scoped), blank-frame detection, timeouts, and resource release.
+- Arabic OCR is not supported and is not claimed.
+- Tests written, all NOT RUN.
+
 ## 0.3.0-phase3 (unverified: not compiled)
 - Game Focus: select a game from Gaming Space and see its saved profile.
 - Clear split between settings applied inside PASTA FPS and settings saved only.

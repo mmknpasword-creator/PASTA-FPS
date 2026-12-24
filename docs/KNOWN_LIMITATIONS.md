@@ -30,3 +30,18 @@
 
 ## Not tested on hardware
 - OPPO A6x behavior, package visibility on its ROM, icon rendering, and Arabic font rendering have not been tested. All require the physical device.
+
+## Phase 4 limitations
+- **Arabic OCR is not supported.** Arabic cannot be a source language. This is not claimed.
+- **Protected content is blank.** Apps that block capture (FLAG_SECURE, DRM) produce black frames. Reported as BLANK_FRAME.
+- **Translation models need one network download per language pair.** Offline use works only after that download.
+- **ML Kit pairs are unverified.** Only the pairs in TRANSLATOR.md are intended to work, and none is tested on the device yet.
+- **Android 14 capture scope.** The user may choose a single app instead of the full screen. The app does not control that choice.
+- **Capture notification may be hidden** on Android 13+ because POST_NOTIFICATIONS is not requested. The service still runs.
+- **CPU, GPU, and FPS are always Unavailable.** No public API exposes them to third-party apps. They are never estimated.
+- **Thermal status needs Android 10+** and battery temperature depends on the device.
+- **Metrics are sampled on demand only.** Values are never live.
+- **Frame held in memory** for the session. A very large screen uses a proportional amount of RAM, not measured on the device.
+- **Process death** during a session loses the frame and the session. Nothing is recovered.
+- **Game Turbo has no overlay.** The floating panel is planned and needs SYSTEM_ALERT_WINDOW, which is not requested.
+- **Nothing in Phase 4 has been compiled, run, or tested on the OPPO A6x.** See TEST_REPORT.md.

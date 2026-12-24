@@ -46,5 +46,14 @@ The ViewModel is created with a manual `ViewModelProvider.Factory`. Hilt/Koin ar
 - `:feature:gamingspace/focus`: `GameFocusViewModel` and `GameFocusDependencies`.
 - Gaming Space and Game Focus share one launch use case, so behavior is identical on both paths.
 
+## Game Turbo and translator (Phase 4)
+- `:core:model/metrics`: `Reading` (Measured or Unavailable), `DeviceSnapshot`, `DeviceMetricsSource`.
+- `:core:model/translator`: `TranslatorLanguages`, `PixelRect`, `CapturedImage`, `ImageCropper`, OCR / detection / translation interfaces, `TranslationPipeline`.
+- `:core:model/capture`: `ScreenCaptureGateway`, `CaptureResult`, `CaptureFailure`.
+- `:core:data`: Android and ML Kit adapters, `ScreenCaptureService`, `AndroidDeviceMetricsSource`, `BitmapCropper`.
+- `:feature:gameturbo`: `GameTurboViewModel`, `ScreenTranslatorViewModel`, `GameTurboScreen`, `FrameGeometry`.
+- Routing: `PastaRoot` holds `turboPackage` and shows Game Turbo full screen above the tabs. Feature modules never depend on each other, so Game Focus reaches Game Turbo through a callback that the app provides.
+- Dependency direction: feature:gameturbo -> core:model, core:designsystem. core:data implements core:model. app wires everything.
+
 ## Translator and Shizuku (interfaces planned, not implemented)
 Unchanged from Phase 1: translator interfaces (`ScreenRegionCapture`, `TextRecognizer`, `Translator`) and the Shizuku `OperationRegistry` allowlist are designed in the planning notes and will be added in their phases. No code for them exists yet.

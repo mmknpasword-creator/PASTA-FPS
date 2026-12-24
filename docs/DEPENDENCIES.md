@@ -16,8 +16,15 @@ Source of truth: `gradle/libs.versions.toml`.
 | androidx.room (runtime, ktx, compiler) | 2.6.1 | UNVERIFIED | core:data |
 | kotlinx-coroutines-android / -test | 1.8.1 | UNVERIFIED | model, data, gamingspace |
 | junit | 4.13.2 | UNVERIFIED | tests |
+| ML Kit text-recognition (Latin, default) | 16.0.1 | UNVERIFIED | core:data (OCR) |
+| ML Kit text-recognition-chinese / -japanese / -korean | 16.0.1 | UNVERIFIED | core:data (OCR) |
+| ML Kit language-id | 17.0.5 | UNVERIFIED | core:data (language detection) |
+| ML Kit translate | 17.0.3 | UNVERIFIED (downloads models at runtime; needs network once per pair) | core:data (translation) |
 | Gradle wrapper | 8.9 | UNVERIFIED (wrapper JAR not generated) | build |
 | compileSdk / targetSdk / minSdk | 35 / 35 / 26 | Set by design, UNVERIFIED | all |
+
+## Added in Phase 4 without a separate coroutines-play-services dependency
+ML Kit `Task` results are awaited with a small local helper (`core:data/ml/AwaitTask.kt`).
 
 ## Intentionally NOT used
 - Hilt/Dagger, Koin (manual DI instead).
