@@ -86,7 +86,8 @@ class TranslationPipelineTest {
     fun same_source_and_target_is_refused_before_any_work() = runBlocking {
         val recognizer = FakeRecognizer(mapOf("en" to "Hi"))
         val outcome = pipeline(recognizer).run(FakeImage(), sourceTag = "en", targetTag = "en")
-        assertEquals(TranslationOutcome.Failed(TranslatorFailure.UNSUPPORTED_TARGET), outcome)
+        // "en" is a supported target, so the rejection is the same-language check, not an unsupported target.
+        assertEquals(TranslationOutcome.Failed(TranslatorFailure.SAME_LANGUAGE), outcome)
         assertTrue(recognizer.calls.isEmpty())
     }
 
